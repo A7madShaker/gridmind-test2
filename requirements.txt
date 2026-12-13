@@ -1,7 +1,14 @@
-fastapi>=0.110.0
-uvicorn>=0.29.0
-python-multipart>=0.0.9
+# Exact pins: the model is a pickle, rebuilds must be byte-for-byte reproducible.
+# scikit-learn MUST equal the version used in training/train_gridmind_v3.py (PINNED_SKLEARN).
+fastapi==0.168.0
+starlette==1.10.0
+pydantic==2.14.4
+pydantic_core==2.50.5
+uvicorn==0.56.0
+python-multipart==0.0.34
 scikit-learn==1.6.1
-joblib>=1.4.0
-pandas>=2.2.0
-numpy>=1.26.0
+scipy==1.18.1
+threadpoolctl==3.8.0
+joblib==1.6.0
+pandas==3.1.2
+numpy==2.2.6

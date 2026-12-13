@@ -1,0 +1,12 @@
+.git
+.github
+__pycache__/
+*.pyc
+.pytest_cache/
+tests/
+training/
+*.ipynb
+data/
+.env
+.venv/
+venv/

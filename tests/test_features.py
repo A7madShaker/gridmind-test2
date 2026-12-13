@@ -15,6 +15,8 @@ def test_build_feature_dict_contains_exact_16_features():
         ib_rms=10.0,
         ic_rms=10.0,
         i0_rms=0.0,
+        v_base=100.0,
+        i_base=10.0,
     )
 
     expected_features = [
@@ -56,21 +58,31 @@ def test_balanced_rms_features_are_nearly_balanced():
     ic = current_peak * np.sin(theta + 2 * np.pi / 3)
 
     window = np.column_stack([va, vb, vc, ia, ib, ic])
-    features = compute_window_features(window)
+    features = compute_window_features(window, v_base=100.0, i_base=10.0)
 
-    assert abs(features["va_rms"] - 100.0) < 0.5
-    assert abs(features["vb_rms"] - 100.0) < 0.5
-    assert abs(features["vc_rms"] - 100.0) < 0.5
+    # Per-unit: a healthy reading equal to the asset bases is 1.0 pu.
+    assert abs(features["va_rms"] - 1.0) < 0.005
+    assert abs(features["vb_rms"] - 1.0) < 0.005
+    assert abs(features["vc_rms"] - 1.0) < 0.005
 
-    assert abs(features["ia_rms"] - 10.0) < 0.1
-    assert abs(features["ib_rms"] - 10.0) < 0.1
-    assert abs(features["ic_rms"] - 10.0) < 0.1
+    assert abs(features["ia_rms"] - 1.0) < 0.01
+    assert abs(features["ib_rms"] - 1.0) < 0.01
+    assert abs(features["ic_rms"] - 1.0) < 0.01
 
     assert features["v_imbalance"] < 0.02
     assert features["i_imbalance"] < 0.02
 
     # Balanced three-phase currents should have very low residual current.
-    assert features["i0_rms"] < 0.1
+    assert features["i0_rms"] < 0.01
+
+
+def test_features_are_scale_invariant_in_per_unit():
+    kw = dict(va_rms=0.9, vb_rms=1.0, vc_rms=1.0, ia_rms=2.0, ib_rms=1.0, ic_rms=1.0, i0_rms=1.0)
+    lv = build_feature_dict_from_rms(**kw, v_base=1.0, i_base=1.0)
+    hv = build_feature_dict_from_rms(**{k: v * (66_000 if k[0] == "v" else 300) for k, v in kw.items()},
+                                     v_base=66_000.0, i_base=300.0)
+    for name in lv:
+        assert abs(lv[name] - hv[name]) < 1e-9, name
 
 
 def test_unbalanced_current_creates_imbalance():
@@ -82,6 +94,8 @@ def test_unbalanced_current_creates_imbalance():
         ib_rms=20.0,
         ic_rms=10.0,
         i0_rms=5.0,
+        v_base=100.0,
+        i_base=10.0,
     )
 
     assert features["i_imbalance"] > 0.5

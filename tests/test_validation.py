@@ -54,6 +54,8 @@ def test_missing_columns_fail_validation():
 
 def test_non_numeric_values_fail_validation():
     df = make_valid_dataframe()
+    # Cast first: pandas >= 2.1 refuses to put a string into a float64 column.
+    df["voltage_phase_a"] = df["voltage_phase_a"].astype(object)
     df.loc[0, "voltage_phase_a"] = "bad-value"
 
     validated_df, error = validate_waveform_dataframe(df)
@@ -97,4 +99,12 @@ def test_extra_columns_are_ignored():
     assert error is None
     assert validated_df is not None
     assert "extra_column" not in validated_df.columns
+    assert list(validated_df.columns) == REQUIRED_COLUMNS
+
+def test_bom_in_header_is_accepted():
+    df = make_valid_dataframe().rename(columns={"voltage_phase_a": "\ufeffvoltage_phase_a"})
+
+    validated_df, error = validate_waveform_dataframe(df)
+
+    assert error is None
     assert list(validated_df.columns) == REQUIRED_COLUMNS
