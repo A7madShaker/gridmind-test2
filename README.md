@@ -90,12 +90,13 @@ fault location per case; no field validation has been done yet.
 ```bash
 pip install -r requirements-dev.txt
 pytest -q
-uvicorn main:app --port 8000     # http://127.0.0.1:8000/docs
+python serve.py                  # http://127.0.0.1:8000/docs (PORT env var honored)
 
 docker build -t gridmind-ai . && docker run -p 8000:8000 gridmind-ai
 ```
 
-**Railway** builds from the `Dockerfile` (see `railway.json`, health check on `/health`).
+**Railway** builds from the `Dockerfile` and starts `python serve.py` (both set in `railway.json`,
+which overrides any Start Command typed in the dashboard). Health check: `/health`.
 
 ## Retraining
 
